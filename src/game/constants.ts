@@ -1,12 +1,9 @@
 // All gameplay tunables live here so balancing is one-stop. World units are
-// abstract; the renderer scales the WORLD square to fit the screen.
+// abstract; the renderer fits the WORLD_W x WORLD_H rectangle to the screen.
 
-export const WORLD = 1000;
-
-// Layout: fraction of screen height reserved for the bottom HUD strip.
-export const HUD_MIN = 130;
-export const HUD_MAX = 230;
-export const HUD_FRACTION = 0.24;
+// Portrait field: taller than wide so it fills phones and lanes run long.
+export const WORLD_W = 1200;
+export const WORLD_H = 2000;
 
 // Colors
 export const COLORS = {
@@ -80,7 +77,7 @@ export const TOWER = {
 // must push past center by `brawlMargin` to come under the defending tower.
 export const TOWER_LAYOUT = {
   brawlMargin: 35, // forward tower's range edge sits this far short of lane center
-  backSpacing: 185, // back tower sits this much further from center than the forward tower
+  backSpacing: 380, // > 2*range (280) so a ~100u no-fire zone opens between a side's two towers
 };
 
 export const THRONE = {
@@ -100,8 +97,8 @@ export const JUNGLE = {
   attackInterval: 1.1,
   moveSpeed: 60,
   radius: 11,
-  aggroRadius: 120, // just inside Bolt reach (130) so camps pull only at close range
-  leashRadius: 150, // gives up fast; < camp-to-lane (~190) so it never enters a lane / tower range
+  aggroRadius: 90, // pulls only at close range, <= leashRadius
+  leashRadius: 110, // gives up quickly; < camp-to-lane (~140) so it never enters a lane / tower range
   count: 2, // monsters per camp
 };
 

@@ -1,4 +1,4 @@
-import { COLORS, WORLD } from "../game/constants";
+import { COLORS, WORLD_W, WORLD_H } from "../game/constants";
 import {
   ALL_LANES,
   BLUE_BASE,
@@ -9,21 +9,21 @@ import {
 
 let cached: HTMLCanvasElement | null = null;
 
-/** Pre-render the static map (grass, river, lanes, bases) once at WORLD res. */
+/** Pre-render the static map (grass, river, lanes, bases) once at world res. */
 export function getTerrain(): HTMLCanvasElement {
   if (cached) return cached;
 
   const cv = document.createElement("canvas");
-  cv.width = WORLD;
-  cv.height = WORLD;
+  cv.width = WORLD_W;
+  cv.height = WORLD_H;
   const ctx = cv.getContext("2d")!;
 
   // Grass / jungle base with a soft checker so the field reads as terrain.
   ctx.fillStyle = COLORS.jungle;
-  ctx.fillRect(0, 0, WORLD, WORLD);
+  ctx.fillRect(0, 0, WORLD_W, WORLD_H);
   const cell = 100;
-  for (let y = 0; y < WORLD; y += cell) {
-    for (let x = 0; x < WORLD; x += cell) {
+  for (let y = 0; y < WORLD_H; y += cell) {
+    for (let x = 0; x < WORLD_W; x += cell) {
       if (((x + y) / cell) % 2 === 0) {
         ctx.fillStyle = COLORS.grass;
         ctx.fillRect(x, y, cell, cell);

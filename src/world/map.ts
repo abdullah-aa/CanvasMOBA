@@ -1,19 +1,29 @@
-import { TOWER, TOWER_LAYOUT, WORLD } from "../game/constants";
+import { TOWER, TOWER_LAYOUT, WORLD_W, WORLD_H } from "../game/constants";
 import { LaneId, Team } from "../types";
-import { Vec2, dist, lerpVec } from "../util";
+import { Vec2, dist, lerpVec, roundCorners } from "../util";
 
-// Classic diagonal square. Blue base bottom-left, Red base top-right.
-export const BLUE_BASE: Vec2 = { x: 140, y: WORLD - 140 };
-export const RED_BASE: Vec2 = { x: WORLD - 140, y: 140 };
+// Vertical arena. Blue base bottom-center, Red base top-center.
+export const BLUE_BASE: Vec2 = { x: WORLD_W / 2, y: WORLD_H - 160 };
+export const RED_BASE: Vec2 = { x: WORLD_W / 2, y: 160 };
 
-const TL: Vec2 = { x: 140, y: 140 }; // top-left corner
-const BR: Vec2 = { x: WORLD - 140, y: WORLD - 140 }; // bottom-right corner
-
-// Each lane is a polyline from BLUE_BASE -> RED_BASE.
+// Three lanes of distinct lengths from BLUE_BASE -> RED_BASE: a straight Mid
+// (shortest), a Left lane with a medium outward bow, and a Right lane with a
+// bigger bow. Each side lane has a long straight vertical run through center so
+// the forward towers sit on a straight segment (clean standoff).
 const LANE_POINTS: Record<LaneId, Vec2[]> = {
-  [LaneId.Top]: [BLUE_BASE, TL, RED_BASE],
+  [LaneId.Left]: [
+    BLUE_BASE,
+    { x: 320, y: 1560 },
+    { x: 320, y: 440 },
+    RED_BASE,
+  ],
   [LaneId.Mid]: [BLUE_BASE, RED_BASE],
-  [LaneId.Bot]: [BLUE_BASE, BR, RED_BASE],
+  [LaneId.Right]: [
+    BLUE_BASE,
+    { x: 1000, y: 1560 },
+    { x: 1000, y: 440 },
+    RED_BASE,
+  ],
 };
 
 export interface Lane {
@@ -24,8 +34,13 @@ export interface Lane {
   length: number; // total arc length
 }
 
+// Sharp lane corners are rounded into smooth fillets; the straight runs (where
+// the towers sit) and the base endpoints are left untouched.
+const CORNER_CUT = 140;
+const CORNER_SAMPLES = 12;
+
 function buildLane(id: LaneId): Lane {
-  const points = LANE_POINTS[id];
+  const points = roundCorners(LANE_POINTS[id], CORNER_CUT, CORNER_SAMPLES);
   const segLen: number[] = [];
   const cum: number[] = [0];
   let total = 0;
@@ -39,15 +54,15 @@ function buildLane(id: LaneId): Lane {
 }
 
 export const LANES: Record<LaneId, Lane> = {
-  [LaneId.Top]: buildLane(LaneId.Top),
+  [LaneId.Left]: buildLane(LaneId.Left),
   [LaneId.Mid]: buildLane(LaneId.Mid),
-  [LaneId.Bot]: buildLane(LaneId.Bot),
+  [LaneId.Right]: buildLane(LaneId.Right),
 };
 
 export const ALL_LANES: Lane[] = [
-  LANES[LaneId.Top],
+  LANES[LaneId.Left],
   LANES[LaneId.Mid],
-  LANES[LaneId.Bot],
+  LANES[LaneId.Right],
 ];
 
 /** World position at a given arc length `s` along the lane (clamped). */
@@ -111,14 +126,18 @@ export function towerSpecs(): TowerSpec[] {
   return specs;
 }
 
-// River band runs along the anti-diagonal (TL <-> BR), perpendicular to mid.
-export const RIVER = { a: TL, b: BR, halfWidth: 70 };
+// River band runs horizontally across the center, between the two bases.
+export const RIVER = {
+  a: { x: 0, y: WORLD_H / 2 },
+  b: { x: WORLD_W, y: WORLD_H / 2 },
+  halfWidth: 80,
+};
 
-// Jungle camps tucked between the lanes.
+// Jungle camps tucked between the lanes (rotationally symmetric about center).
 export interface CampSpec {
   pos: Vec2;
 }
 export const CAMPS: CampSpec[] = [
-  { pos: { x: 330, y: 380 } }, // upper river camp
-  { pos: { x: 670, y: 620 } }, // lower river camp
+  { pos: { x: 460, y: 1240 } }, // left jungle (between Left & Mid, blue side)
+  { pos: { x: 740, y: 760 } }, // right jungle (between Mid & Right, red side)
 ];

@@ -1,11 +1,4 @@
-import {
-  COLORS,
-  HERO,
-  HUD_FRACTION,
-  HUD_MAX,
-  HUD_MIN,
-  WORLD,
-} from "../game/constants";
+import { COLORS, HERO, WORLD_W, WORLD_H } from "../game/constants";
 import { Team, UnitKind } from "../types";
 import { clamp, Vec2 } from "../util";
 import { Throne, Unit } from "../entities/units";
@@ -19,10 +12,9 @@ export interface Layout {
   h: number;
   mapX: number;
   mapY: number;
-  mapSize: number;
+  mapW: number;
+  mapH: number;
   scale: number;
-  hudY: number;
-  hudH: number;
 }
 
 export class Renderer {
@@ -47,20 +39,19 @@ export class Renderer {
   }
 
   private computeLayout(w: number, h: number): Layout {
-    const hudH = clamp(h * HUD_FRACTION, HUD_MIN, HUD_MAX);
-    const areaH = h - hudH;
-    const mapSize = Math.min(w, areaH);
-    const mapX = (w - mapSize) / 2;
-    const mapY = (areaH - mapSize) / 2;
+    // Fit the WORLD_W x WORLD_H rectangle to the screen with one uniform scale
+    // (so circular ranges stay circular); center it with minimal letterbox.
+    const scale = Math.min(w / WORLD_W, h / WORLD_H);
+    const mapW = WORLD_W * scale;
+    const mapH = WORLD_H * scale;
     return {
       w,
       h,
-      mapX,
-      mapY,
-      mapSize,
-      scale: mapSize / WORLD,
-      hudY: h - hudH,
-      hudH,
+      mapX: (w - mapW) / 2,
+      mapY: (h - mapH) / 2,
+      mapW,
+      mapH,
+      scale,
     };
   }
 
@@ -82,9 +73,9 @@ export class Renderer {
     const L = this.layout;
     return (
       s.x >= L.mapX &&
-      s.x <= L.mapX + L.mapSize &&
+      s.x <= L.mapX + L.mapW &&
       s.y >= L.mapY &&
-      s.y <= L.mapY + L.mapSize
+      s.y <= L.mapY + L.mapH
     );
   }
 
@@ -96,7 +87,7 @@ export class Renderer {
     ctx.fillRect(0, 0, L.w, L.h);
 
     // Terrain (pre-rendered) scaled into the map rect.
-    ctx.drawImage(getTerrain(), L.mapX, L.mapY, L.mapSize, L.mapSize);
+    ctx.drawImage(getTerrain(), L.mapX, L.mapY, L.mapW, L.mapH);
 
     // Player interaction radius hint.
     if (game.player.alive) {

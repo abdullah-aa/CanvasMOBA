@@ -152,9 +152,11 @@ export class Game {
 
   playerAbilities(): AbilitySlot[] {
     const slots: AbilitySlot[] = [];
-    if (!this.player.alive) return slots;
+    if (!this.player.alive) return slots; // hidden while respawning
     const ctx = buildContext(this, this.player, this.interactRadius(this.player));
     for (const ability of ABILITY_LIST) {
+      // Only surface an ability that's currently castable (target/ally in
+      // range); on-cooldown ones still show (dimmed) since they stay available.
       if (!ability.available(ctx)) continue;
       const cd = this.player.cooldowns[ability.id] ?? 0;
       slots.push({

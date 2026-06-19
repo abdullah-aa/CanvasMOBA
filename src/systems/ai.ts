@@ -59,9 +59,9 @@ function decide(game: Game, ai: Hero): void {
 /** Lane with the most friendly minions (ties -> mid). */
 function pickLane(game: Game, ai: Hero): LaneId {
   const counts: Record<LaneId, number> = {
-    [LaneId.Top]: 0,
+    [LaneId.Left]: 0,
     [LaneId.Mid]: 0,
-    [LaneId.Bot]: 0,
+    [LaneId.Right]: 0,
   };
   for (const u of game.units) {
     if (u instanceof Minion && u.team === ai.team && u.alive) {

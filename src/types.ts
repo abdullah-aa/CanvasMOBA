@@ -16,9 +16,9 @@ export enum UnitKind {
 }
 
 export enum LaneId {
-  Top = 0,
+  Left = 0,
   Mid = 1,
-  Bot = 2,
+  Right = 2,
 }
 
 export enum AiState {

@@ -22,10 +22,11 @@ export function attachInput(
       return;
     }
 
-    // HUD strip first (ability buttons).
-    if (p.y >= renderer.layout.hudY) {
-      const id = hudHitTest(p);
-      if (id) game.castPlayerAbility(id);
+    // Floating ability buttons (beside the hero) take taps first, since they
+    // overlap the map region.
+    const id = hudHitTest(p);
+    if (id) {
+      game.castPlayerAbility(id);
       return;
     }
 

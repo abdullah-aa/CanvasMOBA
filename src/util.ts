@@ -37,6 +37,39 @@ export const lerpVec = (a: Vec2, b: Vec2, t: number): Vec2 => ({
 
 export const angle = (a: Vec2): number => Math.atan2(a.y, a.x);
 
+/**
+ * Round the interior corners of a polyline with quadratic-Bézier fillets,
+ * leaving the straight runs between corners (and the endpoints) exactly as-is.
+ * `cut` is how far back along each leg the fillet starts; `samples` is the
+ * number of points used to draw each rounded corner.
+ */
+export function roundCorners(pts: Vec2[], cut: number, samples: number): Vec2[] {
+  if (pts.length < 3) return pts.map((p) => ({ ...p }));
+  const out: Vec2[] = [{ ...pts[0] }];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const c = pts[i + 1];
+    // Clamp the cutback so neighbouring fillets never overlap on short legs.
+    const ci = Math.min(cut, 0.49 * dist(a, b), 0.49 * dist(b, c));
+    const b1 = add(b, scale(norm(sub(a, b)), ci));
+    const b2 = add(b, scale(norm(sub(c, b)), ci));
+    out.push(b1);
+    for (let s = 1; s < samples; s++) {
+      const t = s / samples;
+      const u = 1 - t;
+      // Quadratic Bézier b1 -> b (control) -> b2.
+      out.push({
+        x: u * u * b1.x + 2 * u * t * b.x + t * t * b2.x,
+        y: u * u * b1.y + 2 * u * t * b.y + t * t * b2.y,
+      });
+    }
+    out.push(b2);
+  }
+  out.push({ ...pts[pts.length - 1] });
+  return out;
+}
+
 /** Distance from point p to segment ab. */
 export function distToSegment(p: Vec2, a: Vec2, b: Vec2): number {
   const abx = b.x - a.x;
