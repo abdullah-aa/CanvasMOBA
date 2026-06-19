@@ -55,12 +55,14 @@ function drawAbilityButtons(
 
   const L = renderer.layout;
   const hero = renderer.worldToScreen(game.player.pos);
-  const heroR = HERO.radius * L.scale;
+  // Sit just outside the hero's interaction-range ring so the icons don't
+  // crowd the combat happening around the hero.
+  const ringR = HERO.interactRadius * L.scale + 12;
   const totalH = slots.length * BTN + (slots.length - 1) * GAP;
 
   // Default to the hero's right; flip left if that would run off-screen.
-  let bx = hero.x + heroR + 16;
-  if (bx + BTN > L.w - 4) bx = hero.x - heroR - 16 - BTN;
+  let bx = hero.x + ringR;
+  if (bx + BTN > L.w - 4) bx = hero.x - ringR - BTN;
   bx = Math.max(4, Math.min(L.w - BTN - 4, bx));
   // Vertically centered on the hero, clamped on-screen.
   let top = hero.y - totalH / 2;

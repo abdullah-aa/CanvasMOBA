@@ -117,7 +117,8 @@ export const ABILITIES = {
   boltCooldown: 2.5,
   boltDamage: 70,
   boltSpeed: 380,
-  boltRange: 130, // < TOWER.range (140) so a hero can't snipe towers from outside their fire
+  boltRange: 65, // <= JUNGLE.aggroRadius(90) - boltRadius - jungle radius, so a bolt can't tag a
+  // neutral without the hero being close enough to draw its aggro (also still < TOWER.range)
   boltRadius: 14,
   rallyCooldown: 11,
   rallyHeal: 140,
