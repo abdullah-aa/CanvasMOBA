@@ -1,0 +1,17 @@
+{
+  "name": "canvasmoba",
+  "version": "1.0.0",
+  "description": "Simple browser based MOBA, using the Canvas element.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && bash scripts/copy-to-pages.sh",
+    "preview": "vite preview"
+  },
+  "author": "Abdullah Akram Ansari",
+  "license": "ISC",
+  "devDependencies": {
+    "typescript": "^5.5.4",
+    "vite": "^5.4.8"
+  }
+}
